@@ -44,13 +44,22 @@ async function googleMap(element) {
     info.setPosition({ lat: area.lat, lng: area.lng });
     info.open(map);
   };
+  let marker;
   return {
-    show(areas, color) {
+    // Calls back with (lat, lng) and marks the chosen spot.
+    onPick(callback) {
+      map.addListener("click", (e) => callback(e.latLng.lat(), e.latLng.lng()));
+    },
+    mark(point) {
+      marker?.setMap(null);
+      marker = point && new google.maps.Marker({ map, position: point });
+    },
+    show(areas, color, { clickable = true } = {}) {
       Object.values(circles).forEach((c) => c.setMap(null));
       info.close();
       circles = Object.fromEntries(areas.map((area) => {
         const circle = new google.maps.Circle({
-          map, center: { lat: area.lat, lng: area.lng }, radius: area.radius_m,
+          map, clickable, center: { lat: area.lat, lng: area.lng }, radius: area.radius_m,
           strokeColor: color(area), fillColor: color(area), strokeWeight: 2, fillOpacity: 0.35
         });
         circle.addListener("click", () => open(area));
@@ -69,13 +78,26 @@ function openStreetMap(element) {
   }).addTo(map);
   const layer = L.layerGroup().addTo(map);
   let circles = {};
+  let marker;
   return {
-    show(areas, color) {
+    onPick(callback) {
+      map.on("click", (e) => callback(e.latlng.lat, e.latlng.lng));
+    },
+    mark(point) {
+      marker?.remove();
+      marker = point && L.circleMarker([point.lat, point.lng], {
+        radius: 9, color: "#fff", weight: 3, fillColor: "#111", fillOpacity: 1, interactive: false
+      }).addTo(map);
+    },
+    show(areas, color, { clickable = true } = {}) {
       layer.clearLayers();
-      circles = Object.fromEntries(areas.map((area) => [area.id,
-        L.circle([area.lat, area.lng], { radius: area.radius_m, color: color(area), weight: 2, fillOpacity: 0.35 })
-          .bindPopup(popup(area)).addTo(layer)
-      ]));
+      circles = Object.fromEntries(areas.map((area) => {
+        const circle = L.circle([area.lat, area.lng], {
+          radius: area.radius_m, color: color(area), weight: 2, fillOpacity: 0.35, interactive: clickable
+        }).addTo(layer);
+        if (clickable) circle.bindPopup(popup(area));
+        return [area.id, circle];
+      }));
     },
     focus(area) { map.setView([area.lat, area.lng], 12); circles[area.id].openPopup(); },
     destroy() { map.remove(); }

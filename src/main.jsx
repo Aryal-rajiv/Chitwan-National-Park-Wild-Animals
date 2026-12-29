@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import MapPage from "./pages/MapPage.jsx";
+import ReportPage from "./pages/ReportPage.jsx";
 import "leaflet/dist/leaflet.css";
 import "./styles.css";
 
@@ -19,6 +20,7 @@ createRoot(document.getElementById("root")).render(
       </header>
       <Routes>
         <Route path="/map" element={<MapPage />} />
+        <Route path="/report" element={<ReportPage />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </BrowserRouter>

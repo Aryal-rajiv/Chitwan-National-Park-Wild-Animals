@@ -56,4 +56,13 @@ test("schema and queries work in PostgreSQL", async () => {
   assert.equal(res.code, 200);
   assert.equal(res.body.sample, false);
   assert.equal(res.body.areas.find((a) => a.id === "madi").count, 1);
+
+  const admin = (method, query = {}) =>
+    call("../api/admin/reports.js", { method, query, headers: { authorization: "Bearer test-token" } });
+  const { reports } = (await admin("GET")).body;
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0].lat, undefined);
+  assert.equal((await admin("DELETE", { id: "abc" })).code, 400);
+  assert.equal((await admin("DELETE", { id: String(reports[0].id) })).code, 200);
+  assert.equal((await admin("DELETE", { id: String(reports[0].id) })).code, 404);
 });

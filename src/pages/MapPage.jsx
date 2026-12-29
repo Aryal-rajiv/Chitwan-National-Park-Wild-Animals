@@ -1,30 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { createMap } from "../lib/createMap.js";
+import { useEffect, useState } from "react";
+import { useMap } from "../lib/useMap.js";
 
 const COLORS = { high: "#c0392b", some: "#e08e0b", none: "#6b7a70" };
 const level = (area) => (area.count >= 3 ? "high" : area.count ? "some" : "none");
 
 export default function MapPage() {
-  const element = useRef(null);
-  const [map, setMap] = useState(null);
+  const [element, map, mapError] = useMap();
   const [days, setDays] = useState(30);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    let created;
-    // A fresh child per mount keeps React's double-run in development from reusing a map.
-    const holder = document.createElement("div");
-    holder.className = "map-holder";
-    element.current.append(holder);
-    createMap(holder).then((m) => {
-      if (cancelled) return m.destroy();
-      created = m;
-      setMap(m);
-    }).catch((e) => setError(e.message));
-    return () => { cancelled = true; created?.destroy(); holder.remove(); };
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,7 +33,7 @@ export default function MapPage() {
   return (
     <>
       {data?.sample && <p className="banner">Demonstration only: these elephant reports are made up and are not real sightings.</p>}
-      {error && <p className="banner" role="alert">{error}</p>}
+      {(error || mapError) && <p className="banner" role="alert">{error || mapError}</p>}
       <div className="map-layout">
         <div id="map" ref={element} role="region" aria-label="Map of areas around Chitwan National Park" />
         <aside>

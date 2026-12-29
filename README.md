@@ -28,6 +28,12 @@ Once `DATABASE_URL` is set the map shows only real reports, so it is empty until
 
 ## Add a report
 
+Open `/report` on your site (for example on a phone), log in with the `ADMIN_TOKEN` value, tap the map where the elephant was seen, and save. Recent entries can be deleted there too.
+
+Everyone who reports shares that one password, so give it only to people you trust, make it a long phrase, and change it if it leaks.
+
+Or use a request:
+
     curl -X POST https://YOUR-SITE.vercel.app/api/admin/reports \
       -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
       -H "Content-Type: application/json" \
@@ -42,7 +48,7 @@ Exact positions are stored in the database but never returned by the public API,
 ## Still to do
 
 - Verify area locations and animal lists with park staff or buffer zone committees
-- Admin page for entering reports, with proper logins
+- A separate login for each reporter, and a limit on password attempts
 - Wildlife crossing points once there is reliable data for them
 - Reports from residents, checked by a moderator
 - Nepali language version
