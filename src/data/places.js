@@ -42,3 +42,15 @@ export const LANDMARKS = [
   { name: "Rapti river", at: [27.553, 84.425], className: "river-name" },
   { name: "Kasara (park office)", at: [27.5501, 84.3316], className: "forest-name" }
 ];
+
+// Listed from the top of the map down: a click opens the first zone it lands on.
+export const ZONES = [
+  { id: "danger", name: "Danger area", short: "Past elephant conflict, 2013–2016",
+    text: "People and elephants came into conflict in this wider area in 2013–2016. This is not a current elephant location." },
+  { id: "wetlands", name: "Wetlands", short: "Lakes, marshes and oxbows",
+    text: "Lakes and marshes. Crocodiles live in the park's rivers and wetlands, so keep back from the water's edge." },
+  { id: "red", name: "Red zone", short: "National park, permit needed",
+    text: "Inside Chitwan National Park. Entering without a permit is illegal." },
+  { id: "blue", name: "Blue zone", short: "Buffer zone, approximate",
+    text: "Communities and forest next to the park, where people and wildlife share the land. This edge is an estimate, not the legal boundary." }
+];
